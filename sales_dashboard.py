@@ -279,10 +279,8 @@ if not filtered_data.empty:
     # 数据表格
     st.subheader("📋 筛选后的数据明细")
     
-    # 格式化数据用于展示
+    # 准备数据用于展示
     display_data = filtered_data.copy()
-    display_data['销售额'] = display_data['销售额'].apply(lambda x: f"¥ {x:,.2f}")
-    display_data['单价'] = display_data['单价'].apply(lambda x: f"¥ {x:,.2f}")
     
     # 按日期倒序排列
     display_data = display_data.sort_values(by='日期', ascending=False)
@@ -290,10 +288,25 @@ if not filtered_data.empty:
     # 选择需要展示的列
     display_columns = ['年份', '月份', '商品品类', '销量', '单价', '销售额']
     
+    # 配置列格式，使用Streamlit的货币格式化，保持数值类型以便正确排序
     st.dataframe(
         display_data[display_columns].reset_index(drop=True),
         use_container_width=True,
-        height=400
+        height=400,
+        column_config={
+            "销售额": st.column_config.NumberColumn(
+                "销售额",
+                format="¥ %.2f",
+            ),
+            "单价": st.column_config.NumberColumn(
+                "单价",
+                format="¥ %.2f",
+            ),
+            "销量": st.column_config.NumberColumn(
+                "销量",
+                format="%d 件",
+            )
+        }
     )
     
     # 数据统计信息
